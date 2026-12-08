@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg19
+    container_name: semantic-search-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-semantic_search}
+      POSTGRES_USER: ${POSTGRES_USER:-semantic_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_password}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-semantic_user} -d ${POSTGRES_DB:-semantic_search}"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
